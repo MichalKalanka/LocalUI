@@ -8,7 +8,7 @@
 
 Chat with a local model that can search the web and work with your files.
 
-[![Download for Windows](https://img.shields.io/badge/Download-OwnUI.exe-1f6f54?style=for-the-badge)](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe)
+[![Download for Windows](https://img.shields.io/badge/Download-OwnUI.exe-1f6f54?style=for-the-badge)](https://github.com/MichalTheDev/LocalUI/raw/main/OwnUI.exe)
 
 64-bit Windows 10 or 11 · about 25 MB
 
@@ -27,7 +27,7 @@ Chat with a local model that can search the web and work with your files.
 
 ## Getting started
 
-1. Download [OwnUI.exe](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe).
+1. Download [OwnUI.exe](https://github.com/MichalTheDev/LocalUI/raw/main/OwnUI.exe).
 2. Download a model in the `.gguf` format, for example from [Hugging Face](https://huggingface.co/models?library=gguf). The app does not include a model.
 3. Run `OwnUI.exe`. It finds models in the usual folders by itself. If yours is somewhere else, choose it with **Open .gguf…**
 
