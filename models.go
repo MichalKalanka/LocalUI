@@ -141,9 +141,6 @@ func (a *App) refresh() {
 	a.store.Update(func(s *Settings) {
 		if !has(list, s.Model) {
 			s.Model = ""
-			if len(list) > 0 {
-				s.Model = list[0].ID
-			}
 		}
 	})
 	a.preload()

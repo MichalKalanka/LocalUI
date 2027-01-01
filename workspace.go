@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -154,7 +155,7 @@ func needsYes(mode, tool string, args obj, seen func(string) bool) (bool, string
 		if seen(str(args, "url")) {
 			return false, ""
 		}
-		return true, "This address did not come from you or from a search."
+		return true, unknownAddress
 	case "run_command":
 		return true, "A command can also change things outside the folder."
 	case "delete_file":
@@ -178,6 +179,22 @@ func (a *App) permit(ctx context.Context, c *Chat, wsID string, t *ToolCall, out
 	if _, ok := a.always.Load(key); ok || !ask {
 		return true, nil
 	}
+	return a.askUser(ctx, c, t, why, out)
+}
+
+const unknownAddress = "This address did not come from you or from a search."
+
+func (a *App) permitWeb(ctx context.Context, c *Chat, t *ToolCall, out *stream) (bool, error) {
+	if (t.Name != "read_page" && t.Name != "open_website") || urlSeen(c, str(t.Args, "url")) {
+		return true, nil
+	}
+	if _, ok := a.always.Load(c.ID + "|" + t.Name); ok {
+		return true, nil
+	}
+	return a.askUser(ctx, c, t, unknownAddress, out)
+}
+
+func (a *App) askUser(ctx context.Context, c *Chat, t *ToolCall, why string, out *stream) (bool, error) {
 	id, p := newID(), pending{c.ID, make(chan string, 1)}
 	a.asks.Store(id, p)
 	defer a.asks.Delete(id)
@@ -187,7 +204,7 @@ func (a *App) permit(ctx context.Context, c *Chat, wsID string, t *ToolCall, out
 		return false, ctx.Err()
 	case d := <-p.ch:
 		if d == "always" {
-			a.always.Store(key, true)
+			a.always.Store(c.ID+"|"+t.Name, true)
 		}
 		return d != "deny", nil
 	}
@@ -205,18 +222,43 @@ func (a *App) approve(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, obj{"ok": true})
 }
 
-func urlSeen(c *Chat, u string) bool {
-	if u = strings.TrimRight(u, "/"); len(u) < 8 {
+func plainURL(s string) string {
+	u, err := webURL(s)
+	if err != nil || u.User != nil {
+		return ""
+	}
+	p := strings.TrimPrefix(strings.ToLower(u.Host), "www.") + strings.TrimRight(u.EscapedPath(), "/")
+	if u.RawQuery != "" {
+		p += "?" + u.RawQuery
+	}
+	if u.Fragment != "" {
+		p += "#" + u.EscapedFragment()
+	}
+	return p
+}
+
+func urlSeen(c *Chat, s string) bool {
+	u := plainURL(s)
+	if u == "" {
 		return false
 	}
 	for _, m := range c.Messages {
-		if m.Role == "user" && strings.Contains(m.Content, u) {
-			return true
+		if m.Role == "user" {
+			inside := strings.FieldsFunc(m.Content, func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune("<>\"'`()[]{}|„“”", r) })
+			for _, w := range append(strings.Fields(m.Content), inside...) {
+				w = strings.TrimRight(w, ".,;:!?*_")
+				if !strings.Contains(w, ".") && !strings.Contains(w, "://") {
+					continue
+				}
+				if rest, ok := strings.CutPrefix(plainURL(w), u); ok && (rest == "" || strings.ContainsRune("/?#", rune(rest[0]))) {
+					return true
+				}
+			}
 		}
 		for _, t := range m.Tools {
 			if t.Name == "web_search" && !t.Failed {
 				for _, l := range strings.Split(t.Result, "\n") {
-					if strings.TrimRight(l, "/") == u {
+					if strings.HasPrefix(l, "http") && plainURL(l) == u {
 						return true
 					}
 				}

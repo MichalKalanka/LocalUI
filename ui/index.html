@@ -248,6 +248,8 @@ function foot(){document.querySelectorAll(".foot").forEach(f=>f.remove());
   f.append(r);$("msgs").append(f)}
 function empty(){used=0;meter();const m=$("msgs");m.textContent="";const d=el("div");d.id="empty";
   const k=wsOf(space);if(k&&models.length){d.append(el("h1","",k.name),el("p","","The model works in "+k.folder+". Tell it what to do."))}
+  else if(models.length&&!settings.model){d.append(el("h1","","Choose your model"),el("p","","These models are on this computer. Open only models from makers you trust."));
+    for(const x of models.slice(0,8)){const b=el("button","",x.label);b.title=x.id.replace(/^\w+:/,"");b.style.cssText="display:block;margin:8px auto";b.onclick=()=>choose({id:x.id});d.append(b)}}
   else if(models.length||$("model").dataset.scan=="1"){d.append(el("h1","","What do you want to know?"),el("p","","The model runs on this computer. It can search the web and open websites when it needs to."))}
   else{d.append(el("h1","","Choose your model"),el("p","","No .gguf file was found in the usual folders. Open the file you downloaded from Hugging Face."));const b=el("button","main","Open .gguf…");b.onclick=pick;d.append(b)}
   m.append(d)}
@@ -341,11 +343,12 @@ async function status(){
   models=s.models;m.dataset.scan=s.scanning?"1":"0";
   if(key!=lastModels&&document.activeElement!=m){lastModels=key;m.textContent="";
     if(!models.length)m.append(new Option(s.scanning?"Looking for models…":"No model",""));
+    else if(!s.model)m.append(new Option("Choose a model",""));
     for(const x of models){const o=new Option(x.label+(x.size?"  "+(x.size/1e9).toFixed(1)+" GB":""),x.id);o.title=x.id.replace(/^\w+:/,"");m.append(o)}
     m.value=s.model;if(P?.model!=s.model||settings.model!=s.model){settings.model=s.model;loadParams()}
     if(!cur&&!busy)empty()}
   const st=$("state");st.classList.toggle("bad",s.state=="error"&&!!s.model);
-  st.textContent=!s.model?(s.scanning?"":"Open your .gguf file to start"):s.state=="loading"||s.state=="error"?s.message:s.state=="ready"?"Ready":"";
+  st.textContent=!s.model?(s.scanning?"":s.models.length?"Choose a model to start":"Open your .gguf file to start"):s.state=="loading"||s.state=="error"?s.message:s.state=="ready"?"Ready":"";
   st.classList.toggle("busy",s.state=="loading");
   setTimeout(status,s.scanning||s.state=="loading"?800:4000)}
 async function choose(b){try{await api("POST","/api/model",b);lastModels=""}catch(e){lastModels="";note(e.message)}}

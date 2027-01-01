@@ -99,7 +99,7 @@ func TestToolLoop(t *testing.T) {
 		sse(w, `{"content":"It is "}`, `{"content":"42 m."}`)
 	})
 	url = u
-	ask(t, a, "How tall?")
+	ask(t, a, "How tall? See "+url)
 	c, err := a.store.Load("c1")
 	if err != nil || len(c.Messages) != 3 || c.Messages[2].Content != "It is 42 m." || c.Messages[1].Thinking != "look it up" {
 		t.Fatalf("saved chat = %+v, %v", c, err)
@@ -129,7 +129,7 @@ func TestPromptFallbackAndTooLong(t *testing.T) {
 		}
 	})
 	url = u
-	ask(t, a, "hi")
+	ask(t, a, "hi, see "+url)
 	c, _ := a.store.Load("c1")
 	if len(c.Messages) != 3 || c.Messages[1].Thinking != "plan" || c.Messages[1].Content != "ok" || c.Messages[2].Content != "done" {
 		t.Fatalf("%+v", c.Messages)

@@ -23,7 +23,7 @@ import (
 var uiFS embed.FS
 
 const (
-	appVersion    = "1.2.1"
+	appVersion    = "1.2.2"
 	preferredAddr = "127.0.0.1:47821"
 )
 

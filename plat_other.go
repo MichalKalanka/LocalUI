@@ -21,7 +21,14 @@ func dataDir() string {
 	return filepath.Join(d, "OwnUI")
 }
 
-func findBrowser() string        { p, _ := exec.LookPath("google-chrome"); return p }
+func findBrowser() string {
+	for _, n := range []string{"google-chrome", "chromium"} {
+		if p, err := exec.LookPath(n); err == nil {
+			return p
+		}
+	}
+	return ""
+}
 func extraBrowserArgs() []string { return []string{"--no-sandbox"} }
 func openExternal(u string) error {
 	fmt.Println("OPEN", u)

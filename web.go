@@ -23,7 +23,10 @@ import (
 
 const userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
 
-var allowPrivate = false
+var (
+	allowPrivate = false
+	allowHost    = ""
+)
 
 var webHTTP = &http.Client{
 	Timeout: 20 * time.Second,
@@ -36,13 +39,22 @@ var webHTTP = &http.Client{
 		if len(via) > 8 {
 			return errors.New("too many redirects")
 		}
-		_, err := webURL(r.URL.String())
-		return err
+		if _, err := webURL(r.URL.String()); err != nil {
+			return err
+		}
+		return behindProxy(r)
 	},
 }
 
+func behindProxy(r *http.Request) error {
+	if p, _ := http.ProxyFromEnvironment(r); p == nil && os.Getenv("HTTPS_PROXY") == "" {
+		return nil
+	}
+	return checkNames(r.Context(), r.URL.Host)
+}
+
 func dialControl(_, addr string, _ syscall.RawConn) error {
-	if allowPrivate || os.Getenv("HTTPS_PROXY") != "" {
+	if allowPrivate || addr == allowHost || os.Getenv("HTTPS_PROXY") != "" {
 		return nil
 	}
 	ap, err := netip.ParseAddrPort(addr)
@@ -69,7 +81,7 @@ func webURL(s string) (*url.URL, error) {
 	if err != nil || u.Hostname() == "" || (u.Scheme != "http" && u.Scheme != "https") {
 		return nil, errors.New("not a valid web address")
 	}
-	if allowPrivate {
+	if allowPrivate || u.Host == allowHost {
 		return u, nil
 	}
 	h := strings.ToLower(u.Hostname())
@@ -89,6 +101,9 @@ type page struct {
 func fetch(ctx context.Context, method, addr, form string) (*page, error) {
 	req, err := http.NewRequestWithContext(ctx, method, addr, strings.NewReader(form))
 	if err != nil {
+		return nil, err
+	}
+	if err := behindProxy(req); err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", userAgent)
@@ -134,8 +149,15 @@ func render(ctx context.Context, addr string) (*page, error) {
 	defer os.RemoveAll(dir)
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
+	proxy, stop, err := guardProxy()
+	if err != nil {
+		return nil, err
+	}
+	defer stop()
 	cmd := exec.CommandContext(ctx, exe, append([]string{"--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", "--mute-audio",
-		"--user-agent=" + userAgent, "--user-data-dir=" + dir, "--virtual-time-budget=8000", "--dump-dom"}, append(extraBrowserArgs(), addr)...)...)
+		"--user-agent=" + userAgent, "--user-data-dir=" + dir, "--virtual-time-budget=8000", "--dump-dom",
+		"--proxy-server=http://" + proxy, "--proxy-bypass-list=<-loopback>",
+		"--webrtc-ip-handling-policy=disable_non_proxied_udp", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"}, append(extraBrowserArgs(), addr)...)...)
 	cmd.WaitDelay = 2 * time.Second
 	hide(cmd)
 	out, err := cmd.Output()
@@ -348,6 +370,7 @@ func relevant(q string, hits []hit) bool {
 }
 
 func webSearch(ctx context.Context, q string) (string, error) {
+	q = squash(q)
 	if q == "" {
 		return "", errors.New("the search text is empty")
 	}

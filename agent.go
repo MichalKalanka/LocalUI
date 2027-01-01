@@ -364,6 +364,8 @@ func (a *App) run(ctx context.Context, c *Chat, w *stream, save func()) error {
 				e = errors.New("you already did exactly this twice in a row. Do something else, or finish")
 			case ws != nil:
 				ok, e = a.permit(ctx, c, ws.ID, t, w)
+			default:
+				ok, e = a.permitWeb(ctx, c, t, w)
 			}
 			switch {
 			case ctx.Err() != nil:
