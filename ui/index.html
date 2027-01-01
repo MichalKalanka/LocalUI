@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Own UI</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#171816);--side:light-dark(#f1efe9,#1e1f1c);--card:light-dark(#fff,#242622);--line:light-dark(#dfdcd3,#363832);--text:light-dark(#22231f,#ecebe4);--dim:light-dark(#6a6b62,#a0a196);--accent:light-dark(#1f6f54,#62c69c);--on:light-dark(#fff,#0f1a15);--bad:light-dark(#a8321f,#ff9a85);--code:light-dark(#f3f1eb,#1b1c19)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--dim)}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.bare{border:0;background:none;padding:4px 8px;color:var(--dim)}
+button.bare:hover{color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+#side{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px;gap:10px}
+#chats{flex:1;overflow:auto;margin:0 -6px}
+.grp{display:flex;align-items:center;gap:2px;margin:12px 0 2px;font-size:13px;font-weight:600;color:var(--dim)}
+.grp span{flex:1;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp.ws{color:var(--text)}
+.none{font-size:13px;color:var(--dim);padding:2px 8px;margin:0}
+#mode{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-left:8px}
+#mode.all{color:var(--bad);border-color:var(--bad)}
+.ask{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.ask p{margin:0 0 8px;font-weight:600}.ask small{display:block;color:var(--dim);margin:-4px 0 8px}
+.ask div{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+pre.view{margin:6px 0;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.5 Consolas,ui-monospace,monospace}
+pre.view del{display:block;text-decoration:none;background:light-dark(#fbe3de,#4a2620)}pre.view ins{display:block;text-decoration:none;background:light-dark(#dcf1e6,#1d4031)}
+.small{height:auto!important;max-height:90vh!important;margin:auto!important;border:1px solid var(--line)!important;border-radius:14px}
+.radio{display:block;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0;cursor:pointer}
+.radio:has(:checked){border-color:var(--accent)}.radio small{display:block;color:var(--dim);margin-left:24px;line-height:1.45}
+.radio input{accent-color:var(--accent);margin-right:8px}
+.chat{display:flex;align-items:center;border-radius:8px}
+.chat:hover,.chat.on{background:var(--card)}
+.chat>button:first-child{flex:1;min-width:0;text-align:left;border:0;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 8px}
+.chat .del{opacity:0}
+.chat:hover .del,.chat .del:focus-visible,.chat .del.sure{opacity:1}
+.chat .del.sure{color:var(--bad)}
+#mainp{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid var(--line)}
+#model{max-width:420px;min-width:0;flex:0 1 auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-overflow:ellipsis}
+#state{color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#state.bad{color:var(--bad);white-space:normal}
+#log{flex:1;overflow:auto;padding:24px 20px}
+.col{max-width:760px;margin:0 auto}
+.user{margin:0 0 20px auto;width:fit-content;max-width:85%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{margin-bottom:26px;overflow-wrap:anywhere}
+.bot details{color:var(--dim);font-size:13.5px;margin:4px 0}
+.bot summary{cursor:pointer;width:fit-content;max-width:100%}
+.bot details>div{white-space:pre-wrap;border-left:2px solid var(--line);padding:2px 0 2px 12px;margin:6px 0 10px;max-height:320px;overflow:auto}
+.bot details.failed summary{color:var(--bad)}
+.err{color:var(--bad);margin:8px 0}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4{line-height:1.3;margin:20px 0 8px;font-size:1.1em}
+.md h1{font-size:1.35em}.md h2{font-size:1.2em}
+.md p{margin:10px 0}
+.md ul,.md ol{padding-left:24px;margin:8px 0}
+.md a{color:var(--accent)}
+.md code{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 4px;font:13px Consolas,ui-monospace,monospace}
+.md pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.md pre code{border:0;padding:0;background:none}
+.md pre button{position:absolute;top:6px;right:6px;font-size:12px;padding:2px 8px}
+.md table{border-collapse:collapse;display:block;overflow:auto;margin:10px 0}
+.md th,.md td{border:1px solid var(--line);padding:5px 10px;text-align:left}
+.md blockquote{border-left:3px solid var(--line);margin:10px 0;padding-left:12px;color:var(--dim)}
+.foot button{font-size:13px}
+#empty{text-align:center;padding-top:16vh}
+#empty h1{font-size:26px;margin:0 0 6px}
+#empty p{color:var(--dim);margin:0 auto 18px;max-width:460px}
+#compose{padding:0 20px 18px}
+#box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+#box:focus-within{border-color:var(--accent)}
+#input{width:100%;border:0;outline:0;background:none;resize:none;max-height:220px;padding:2px 6px;display:block}
+#bar{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#web[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+dialog{border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--text);width:min(440px,100vw);height:100vh;max-height:none;margin:0 0 0 auto;padding:20px 22px}
+dialog::backdrop{background:#0006}
+dialog h2{margin:0 0 14px;font-size:20px}
+dialog h3{margin:22px 0 4px;font-size:15px}
+.f{display:block;margin:12px 0}
+.f>span{display:block;font-weight:600;font-size:14px}
+.f small,.hint{color:var(--dim);display:block;font-size:13px;line-height:1.45}
+.f input:not([type=checkbox]),.f select,.f textarea{width:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.f textarea{resize:vertical;min-height:90px}
+.c{display:flex;gap:10px;margin:12px 0;align-items:flex-start}
+.c input{margin-top:5px;accent-color:var(--accent)}
+.sl{margin:18px 0}
+.sl .t{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.sl .t label{font-weight:600;flex:1}
+.sl output{font-variant-numeric:tabular-nums}
+.sl .auto{font-size:12px;padding:0 7px;border-radius:20px;color:var(--dim)}
+.sl .auto.on{color:var(--accent);border-color:transparent;background:none;cursor:default}
+.sl input{width:100%;margin:8px 0 2px;accent-color:var(--accent);display:block}
+.ticks{position:relative;height:18px;margin:0 8px;font-size:12px;color:var(--dim)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.sl small{color:var(--dim);display:block;font-size:13px;line-height:1.45}
+.sl small.warn{color:var(--bad)}
+#ctx{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;margin:0 12px 0 auto}
+#ctx i{width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#ctx b{display:block;height:100%;width:0;background:var(--accent)}
+#ctx.full b{background:var(--bad)}
+.end{display:flex;gap:8px;margin-top:20px;position:sticky;bottom:-20px;background:var(--bg);padding:12px 0}
+@media(max-width:700px){#side{display:none}}
+@media(prefers-reduced-motion:no-preference){.busy{animation:b 1.2s ease-in-out infinite alternate}@keyframes b{to{opacity:.45}}}
+</style>
+</head>
+<body>
+<nav id="side" aria-label="Chats">
+  <button class="main" id="new">New chat</button>
+  <div id="chats"></div>
+  <button id="openset">Settings</button>
+</nav>
+<main id="mainp">
+  <header>
+    <select id="model" aria-label="Model"></select>
+    <button id="pick" title="Choose a .gguf file on this computer">Open .gguf…</button>
+    <span id="state" role="status"></span>
+  </header>
+  <div id="log"><div class="col" id="msgs"></div></div>
+  <div id="compose"><div class="col" id="box">
+    <textarea id="input" rows="1" placeholder="Write a message" aria-label="Message"></textarea>
+    <div id="bar"><button id="web" aria-pressed="true" title="Let the model search the web and read pages">Internet on</button><select id="mode" hidden aria-label="What the model may do in the folder"><option value="manual">Ask every time</option><option value="auto">Auto</option><option value="all">Allow everything</option></select><div id="ctx" title="How much of the context the chat uses. When it is nearly full, the oldest messages are left out."><span id="ctxt"></span><i><b id="ctxb"></b></i></div><button class="main" id="send">Send</button></div>
+  </div></div>
+</main>
+<dialog id="set" aria-labelledby="sh"><form method="dialog" id="sf">
+  <h2 id="sh">Settings</h2>
+  <label class="f"><span>Instructions for the model</span><textarea id="s-systemPrompt"></textarea></label>
+  <label class="f"><span>Thinking</span><select id="s-think"><option value="auto">The model decides</option><option value="on">On</option><option value="off">Off (faster answers)</option></select></label>
+  <h3>Internet</h3>
+  <label class="c"><input type="checkbox" id="s-web"><span>Search the web and read pages<small class="hint">Free, no account or key.</small></span></label>
+  <label class="c"><input type="checkbox" id="s-openBrowser"><span>Open websites on my screen<small class="hint">The model may open a site in your browser when you ask for it.</small></span></label>
+  <div id="mset">
+  <h3>This model</h3>
+  <p class="hint" id="minfo"></p>
+  <div id="sliders"></div>
+  <button type="button" id="sreset">Reset to automatic</button>
+  </div>
+  <h3>Ollama</h3>
+  <label class="f"><span>Address</span><input id="s-ollamaUrl"><small>Only needed for models that you run in Ollama.</small></label>
+  <p class="err" id="serr" role="alert"></p>
+  <div class="end"><button class="main" id="ssave" value="save">Save</button><button type="button" id="scancel">Cancel</button></div>
+</form></dialog>
+<dialog id="wsd" class="small" aria-labelledby="wh"><form method="dialog" id="wf">
+  <h2 id="wh">New workspace</h2>
+  <div id="wpick"><label class="f"><span>Folder</span><input id="w-folder" placeholder="C:\Projects\my-app"><small>The model can work with everything in this folder.</small></label>
+  <button type="button" id="w-browse">Browse…</button></div>
+  <label class="f"><span>Name</span><input id="w-name" maxlength="60" placeholder="Same as the folder"></label>
+  <fieldset style="border:0;padding:0;margin:14px 0 0"><legend style="font-weight:600;font-size:14px;padding:0">What the model may do by itself</legend>
+  <label class="radio"><input type="radio" name="wm" value="manual">Ask every time<small>You approve each step, also reading a file.</small></label>
+  <label class="radio"><input type="radio" name="wm" value="auto" checked>Auto<small>Reads, creates and changes files in the folder by itself. Asks before it deletes, runs a command or does something unusual.</small></label>
+  <label class="radio"><input type="radio" name="wm" value="all">Allow everything<small>Never asks. Commands can also change things outside the folder, so use it only when you can afford a mistake.</small></label></fieldset>
+  <p class="err" id="werr" role="alert"></p>
+  <div class="end" style="position:static;margin:0;padding:0"><button class="main">Save</button><button type="button" id="wcancel">Cancel</button><button type="button" id="wdrop" class="bare" style="margin-left:auto">Remove from Own UI</button></div>
+</form></dialog>
+<script>
+"use strict";
+const TOKEN="__TOKEN__",$=i=>document.getElementById(i);
+let space="",cur=null,busy=null,settings={},models=[],follow=true,lastModels="";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function api(m,p,b,sig){
+  const r=await fetch(p,{method:m,headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined,signal:sig});
+  if(!r.ok){let e;try{e=(await r.json()).error}catch{}throw new Error(e||"Something went wrong ("+r.status+").")}
+  return r}
+const get=async(m,p,b)=>(await api(m,p,b)).json();
+
+const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function inline(s){
+  const keep=[],put=h=>"\u0001"+(keep.push(h)-1)+"\u0002";
+  const link=(u,t)=>put(`<a href="${esc(u)}">${esc(t)}</a>`);
+  s=s.replace(/[\u0001\u0002]/g,"").replace(/`([^`]+)`/g,(_,c)=>put("<code>"+esc(c)+"</code>"))
+   .replace(/\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g,(_,t,u)=>link(u,t))
+   .replace(/https?:\/\/[^\s<>"'\u0001\u0002]+/g,u=>{const m=u.match(/[).,;:!?*\]]+$/),e=m?m[0]:"";const v=e?u.slice(0,-e.length):u;return link(v,v)+e});
+  s=esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/(^|[\s(])\*([^\s*](?:[^*]*[^\s*])?)\*/g,"$1<em>$2</em>").replace(/~~(.+?)~~/g,"<del>$1</del>");
+  for(let i=0;i<3&&s.includes("\u0001");i++)s=s.replace(/\u0001(\d+)\u0002/g,(_,n)=>keep[n]);
+  return s}
+function md(src){
+  const L=src.replace(/\r/g,"").split("\n");let h="",i=0;
+  const cells=l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>inline(c.trim()));
+  const item=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  while(i<L.length){
+    const l=L[i];let m;
+    if(m=l.match(/^\s*(```+|~~~+)/)){const f=m[1],b=[];i++;while(i<L.length&&!L[i].trim().startsWith(f))b.push(L[i++]);i++;h+="<pre><code>"+esc(b.join("\n"))+"</code></pre>";continue}
+    if(!l.trim()){i++;continue}
+    if(m=l.match(/^(#{1,6})\s+(.*)$/)){const n=Math.min(m[1].length,4);h+=`<h${n}>${inline(m[2])}</h${n}>`;i++;continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){h+="<hr>";i++;continue}
+    if(/^\s*>/.test(l)){const b=[];while(i<L.length&&/^\s*>/.test(L[i]))b.push(L[i++].replace(/^\s*> ?/,""));h+="<blockquote>"+md(b.join("\n"))+"</blockquote>";continue}
+    if(l.includes("|")&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(L[i+1]||"")&&(L[i+1]||"").includes("-")){
+      h+="<table><tr>"+cells(l).map(c=>"<th>"+c+"</th>").join("")+"</tr>";i+=2;
+      while(i<L.length&&L[i].includes("|"))h+="<tr>"+cells(L[i++]).map(c=>"<td>"+c+"</td>").join("")+"</tr>";h+="</table>";continue}
+    if(item.test(l)){const st=[];
+      while(i<L.length){
+        if(m=L[i].match(item)){const d=m[1].length,t=/\d/.test(m[2])?"ol":"ul";
+          while(st.length&&st.at(-1).d>d){h+="</li></"+st.pop().t+">"}
+          if(!st.length||st.at(-1).d<d){h+="<"+t+(t=="ol"?` start="${parseInt(m[2])}"`:"")+"><li>";st.push({d,t})}else h+="</li><li>";
+          h+=inline(m[3]);i++}
+        else if(/^\s+\S/.test(L[i])){h+="<br>"+inline(L[i].trim());i++}
+        else if(!L[i].trim()&&item.test(L[i+1]||""))i++;
+        else break}
+      while(st.length)h+="</li></"+st.pop().t+">";continue}
+    const b=[l];i++;while(i<L.length&&L[i].trim()&&!/^\s*(#{1,6}\s|```|~~~|>)/.test(L[i])&&!item.test(L[i]))b.push(L[i++]);
+    h+="<p>"+b.map(inline).join("<br>")+"</p>"}
+  return h}
+function showMd(e,t){e.innerHTML=md(t);
+  e.querySelectorAll("pre").forEach(p=>{const b=el("button","","Copy");b.onclick=async()=>{await navigator.clipboard.writeText(p.querySelector("code").textContent);b.textContent="Copied"};p.append(b)})}
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(a){e.preventDefault();api("POST","/api/open",{url:a.href}).catch(x=>note(x.message))}});
+
+const host=u=>{try{return new URL(/:\/\//.test(u)?u:"https://"+u).hostname.replace(/^www\./,"")}catch{return u||""}};
+function toolLabel(n,a,done,failed){a=a||{};
+  const f=a.path||"",T={list_files:["Listing","Listed",f||"files"],read_file:["Reading","Read",f],search_files:["Searching files for","Searched files for",a.text],write_file:["Writing","Wrote",f],edit_file:["Changing","Changed",f],move_file:["Moving","Moved",f+" to "+a.to],delete_file:["Deleting","Deleted",f],run_command:["Running","Ran",a.command]}[n];
+  if(T)return(failed?"Did not finish: "+T[0].toLowerCase():T[done?1:0])+" "+(T[2]||"");
+  if(failed&&n!="web_search")return"Could not "+(n=="open_website"?"open ":"read ")+host(a.url);
+  if(failed)return"Search failed: "+(a.query||"");
+  if(n=="web_search")return(done?"Searched: ":"Searching: ")+(a.query||"");
+  if(n=="read_page")return(done?"Read ":"Reading ")+host(a.url);
+  if(n=="open_website")return(done?"Opened ":"Opening ")+host(a.url);
+  return n}
+const scroll=()=>{if(follow)$("log").scrollTop=$("log").scrollHeight};
+$("log").addEventListener("scroll",()=>{const l=$("log");follow=l.scrollHeight-l.scrollTop-l.clientHeight<60});
+function view(n,a){a=a||{};const p=el("pre","view");
+  if(n=="edit_file")p.append(el("del","",a.old_text),el("ins","",a.new_text));
+  else if(n=="write_file")p.textContent=a.content;else if(n=="run_command")p.textContent=a.command;else return null;
+  return p}
+function undoBtn(id){const b=el("button","","Undo this change");b.onclick=async()=>{b.disabled=true;try{await api("POST","/api/undo",{id});b.textContent="Undone"}catch(e){b.after(el("span","err"," "+e.message))}};return b}
+function fold(p,label,text){const d=el("details"),s=el("summary","",label),b=el("div","",text||"");d.append(s,b);p.append(d);return{d,s,b}}
+function addUser(t){$("msgs").append(el("div","user",t))}
+function addTool(p,t,done){const f=fold(p,toolLabel(t.name,t.args,done,t.failed),"");const v=view(t.name,t.args);if(v)f.b.append(v);f.out=el("div","",t.result||"");f.b.append(f.out);if(t.undo)f.b.append(undoBtn(t.undo));if(t.failed)f.d.classList.add("failed");return f}
+function addBot(){const b=el("div","bot");$("msgs").append(b);return b}
+function drawChat(c){
+  $("msgs").textContent="";let b=null;
+  for(const m of c.messages||[]){
+    if(m.role=="user"){addUser(m.content);b=null;continue}
+    b=b||addBot();
+    if(m.thinking)fold(b,"Thoughts",m.thinking.trim());
+    if(m.content){const e=el("div","md");showMd(e,m.content);b.append(e)}
+    for(const t of m.tools||[])addTool(b,t,true)}
+  if((c.messages||[]).length)foot();else empty();
+  used=c.used||0;meter();follow=true;scroll()}
+function foot(){document.querySelectorAll(".foot").forEach(f=>f.remove());
+  const f=el("div","foot"),c=el("button","bare","Copy answer"),r=el("button","bare","Answer again");
+  const bots=document.querySelectorAll(".bot"),last=$("msgs").lastElementChild;
+  const texts=last&&last.classList.contains("bot")?[...last.querySelectorAll(".md")]:[];
+  if(texts.length){c.onclick=async()=>{const e=texts.at(-1).cloneNode(true);e.querySelectorAll("pre button").forEach(x=>x.remove());document.body.append(e);const t=e.innerText;e.remove();await navigator.clipboard.writeText(t);c.textContent="Copied"};f.append(c)}
+  r.onclick=()=>{if(busy)return;while($("msgs").lastElementChild&&!$("msgs").lastElementChild.classList.contains("user"))$("msgs").lastElementChild.remove();run({id:cur,retry:true})};
+  f.append(r);$("msgs").append(f)}
+function empty(){used=0;meter();const m=$("msgs");m.textContent="";const d=el("div");d.id="empty";
+  const k=wsOf(space);if(k&&models.length){d.append(el("h1","",k.name),el("p","","The model works in "+k.folder+". Tell it what to do."))}
+  else if(models.length||$("model").dataset.scan=="1"){d.append(el("h1","","What do you want to know?"),el("p","","The model runs on this computer. It can search the web and open websites when it needs to."))}
+  else{d.append(el("h1","","Choose your model"),el("p","","No .gguf file was found in the usual folders. Open the file you downloaded from Hugging Face."));const b=el("button","main","Open .gguf…");b.onclick=pick;d.append(b)}
+  m.append(d)}
+function note(t){const e=el("div","err",t);e.setAttribute("role","alert");$("msgs").append(e);scroll()}
+
+function askCard(t,e){const c=el("div","ask"),q={list_files:"List the files?",read_file:"Read this file?",search_files:"Search the files?",write_file:"Write this file?",edit_file:"Make this change?",move_file:"Move this?",delete_file:"Move this to the recycle bin?",run_command:"Run this command?",web_search:"Search the web?",read_page:"Open this page?",open_website:"Open this website on your screen?"}[t.name]||"Allow this step?";
+  c.setAttribute("role","group");c.append(el("p","",q));if(e.why)c.append(el("small","",e.why));
+  const a=t.args||{},what=a.path?a.path+(a.to?"  →  "+a.to:""):a.url||a.query||a.text||"";if(what)c.append(el("code","",what));
+  const v=view(t.name,t.args);if(v)c.append(v);
+  const r=el("div");for(const[d,x,k]of[["allow","Allow","main"],["always",t.name=="run_command"?"Allow all commands in this chat":"Always allow in this chat",""],["deny","Don't allow",""]]){const b=el("button",k,x);b.onclick=async()=>{r.querySelectorAll("button").forEach(y=>y.disabled=true);try{await api("POST","/api/approve",{id:e.id,decision:d});c.remove()}catch(z){c.append(el("div","err",z.message))}};r.append(b)}
+  c.append(r);return c}
+
+async function run(body){
+  follow=true;document.querySelectorAll(".foot").forEach(f=>f.remove());
+  const chat=cur,b=addBot(),wait=el("div","busy","Working…");wait.style.color="var(--dim)";b.append(wait);
+  busy=new AbortController();draw();
+  const mine=()=>cur==chat;
+  let txt=null,raw="",th=null,tool=null,t0=0,dirty=false;
+  const paint=()=>{dirty=false;if(txt)showMd(txt,raw);scroll()};
+  const endThink=()=>{if(th&&t0){th.s.textContent="Thought for "+Math.max(1,Math.round((Date.now()-t0)/1000))+" s";th.s.classList.remove("busy");t0=0}};
+  const think=t=>{if(!th){th=fold(b,"Thinking…","");th.s.classList.add("busy");t0=Date.now()}th.b.textContent+=t;th.b.scrollTop=1e9;b.append(wait);scroll()};
+  try{
+    const r=await api("POST","/api/chat",body,busy.signal),rd=r.body.getReader(),dec=new TextDecoder;let buf="";
+    for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n"))>=0){const e=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);
+        if(e.type=="step"){if(txt)showMd(txt,raw);txt=null;raw="";endThink();th=null;b.append(wait);wait.hidden=false}
+        else if(e.type=="usage"){if(mine()){used=e.used;limit=e.context;meter()}}
+        else if(e.type=="think")think(e.text);
+        else if(e.type=="rethink"){const t=raw;raw="";if(txt)txt.remove();txt=null;think(t)}
+        else if(e.type=="text"){if(!raw&&!e.text.trim())continue;endThink();wait.hidden=true;raw+=e.text;if(!txt){txt=el("div","md");b.append(txt)}if(!dirty){dirty=true;setTimeout(paint,60)}}
+        else if(e.type=="tool"){endThink();tool=addTool(b,e,false);tool.args=e;tool.s.classList.add("busy");wait.hidden=true;scroll()}
+        else if(e.type=="ask"){tool.card=askCard(tool.args,e);tool.d.after(tool.card);scroll();if(document.hidden)document.title="Waiting for you – Own UI"}
+        else if(e.type=="result"){document.title="Own UI";tool.s.classList.remove("busy");tool.s.textContent=toolLabel(tool.args.name,tool.args.args,true,e.failed);tool.out.textContent=e.text;if(e.undo)tool.b.append(undoBtn(e.undo));if(tool.card){tool.card.remove();tool.card=null}if(e.failed)tool.d.classList.add("failed")}
+        else if(e.type=="error"){const x=el("div","err",e.text);x.setAttribute("role","alert");b.append(x);scroll()}}}
+  }catch(e){if(e.name!="AbortError")b.append(el("div","err","The answer was interrupted: "+e.message));else b.append(el("div","hint","Stopped."))}
+  endThink();document.title="Own UI";b.querySelectorAll(".ask").forEach(x=>x.remove());if(txt)showMd(txt,raw);wait.remove();b.querySelectorAll(".busy").forEach(x=>x.classList.remove("busy"));
+  busy=null;draw();if(mine()){foot();scroll()}loadChats();$("input").focus()}
+function send(){const t=$("input").value.trim();if(!t||busy)return;
+  if(!settings.model){note("Choose a model first.");return}
+  if(!cur){cur=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);$("msgs").textContent=""}
+  $("input").value="";size();addUser(t);run({id:cur,text:t,space})}
+function draw(){const s=$("send");s.textContent=busy?"Stop":"Send";s.classList.toggle("main",!busy);
+  $("new").disabled=$("model").disabled=$("pick").disabled=!!busy;
+  document.querySelectorAll("#chats button").forEach(b=>b.disabled=!!busy);
+  const k=wsOf(space),mo=$("mode");mo.hidden=!k;if(k){mo.value=k.mode;mo.classList.toggle("all",k.mode=="all");mo.title="Folder: "+k.folder}$("input").placeholder=k?"What should the model do in "+k.name+"?":"Write a message";
+  const w=$("web");w.setAttribute("aria-pressed",!!settings.web);w.textContent=settings.web?"Internet on":"Internet off"}
+$("send").onclick=()=>busy?busy.abort():send();
+$("input").onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+const size=()=>{const i=$("input");i.style.height="auto";i.style.height=i.scrollHeight+"px"};
+$("input").oninput=size;
+
+async function loadChats(){
+  const list=await get("GET","/api/chats"),box=$("chats"),ws=settings.workspaces||[];box.textContent="";
+  const btn=(x,t,f)=>{const b=el("button","bare",x);b.title=t;b.setAttribute("aria-label",t);b.onclick=f;return b};
+  const g=el("div","grp");g.append(el("span","","Workspaces"),btn("+","Add a folder",()=>wsDialog(null)));box.append(g);
+  if(!ws.length)box.append(el("p","none","Add a folder and the model can work in it."));
+  for(const w of ws){const h=el("div","grp ws"),n=el("span","",w.name);h.title=w.folder;h.append(n,btn("+","New chat in "+w.name,()=>fresh(w.id)),btn("⋯","Settings of "+w.name,()=>wsDialog(w)));box.append(h);
+    list.filter(c=>c.workspace==w.id).forEach(row)}
+  const h=el("div","grp");h.append(el("span","","Chats"));box.append(h);
+  list.filter(c=>!ws.some(w=>w.id==c.workspace)).forEach(row);
+  function row(c){const r=el("div","chat"+(c.id==cur?" on":"")),b=el("button","",c.title),d=el("button","bare del","×");
+    b.title=c.title+" (double-click to rename)";d.title="Delete";d.setAttribute("aria-label","Delete chat "+c.title);
+    b.onclick=async()=>{if(cur==c.id)return;const x=await get("GET","/api/chats/"+c.id);cur=c.id;space=x.workspace||"";drawChat(x);draw();mark(r)};
+    b.ondblclick=()=>rename(r,b,c);
+    d.onclick=async()=>{if(!d.classList.contains("sure")){d.classList.add("sure");d.textContent="Delete?";setTimeout(()=>{d.classList.remove("sure");d.textContent="×"},3000);return}
+      await api("DELETE","/api/chats/"+c.id);if(cur==c.id){cur=null;empty()}loadChats()};
+    r.append(b,d);box.append(r)}
+  draw()}
+const mark=r=>{document.querySelectorAll(".chat.on").forEach(x=>x.classList.remove("on"));if(r)r.classList.add("on")};
+function rename(r,b,c){const i=el("input");i.value=c.title;i.style.width="100%";b.replaceWith(i);i.focus();i.select();let done=false;
+  const end=async ok=>{if(done)return;done=true;if(ok&&i.value.trim())await api("PATCH","/api/chats/"+c.id,{title:i.value});loadChats()};
+  i.onkeydown=e=>{if(e.key=="Enter")end(true);if(e.key=="Escape")end(false)};i.onblur=()=>end(true)}
+function fresh(id){if(busy)return;cur=null;space=id;mark();empty();draw();$("input").focus()}
+$("new").onclick=()=>fresh("");
+
+const wsOf=id=>(settings.workspaces||[]).find(w=>w.id==id);
+let editing=null;
+function wsDialog(w){if(busy)return;editing=w;$("wh").textContent=w?w.name:"New workspace";$("wpick").hidden=!!w;$("wdrop").hidden=!w;$("w-folder").value="";$("w-name").value=w?w.name:"";$("werr").textContent="";
+  document.querySelector(`[name=wm][value=${w?w.mode:"auto"}]`).checked=true;$("wsd").showModal()}
+$("w-browse").onclick=async()=>{const b=$("w-browse");b.disabled=true;try{const r=await get("POST","/api/pickfolder");if(r.path)$("w-folder").value=r.path}catch(e){$("werr").textContent=e.message}b.disabled=false};
+$("wcancel").onclick=()=>$("wsd").close();
+$("wdrop").onclick=async()=>{await api("DELETE","/api/workspaces/"+editing.id);settings=await get("GET","/api/settings");if(space==editing.id)space="";$("wsd").close();loadChats()};
+const saveWs=async w=>{const r=await get("POST","/api/workspaces",w);settings=await get("GET","/api/settings");return r};
+$("wf").onsubmit=async e=>{e.preventDefault();try{const w=await saveWs({id:editing?editing.id:"",folder:$("w-folder").value,name:$("w-name").value,mode:document.querySelector("[name=wm]:checked").value});
+  $("wsd").close();if(!editing)fresh(w.id);loadChats()}catch(x){$("werr").textContent=x.message}};
+$("mode").onchange=async e=>{const w=wsOf(space);try{await saveWs({...w,mode:e.target.value})}catch(x){note(x.message)}draw()};
+
+async function status(){
+  let s;try{s=await get("GET","/api/status")}catch{setTimeout(status,2000);return}
+  const m=$("model"),was=models.length,key=JSON.stringify([s.models,s.model,s.scanning]);
+  models=s.models;m.dataset.scan=s.scanning?"1":"0";
+  if(key!=lastModels&&document.activeElement!=m){lastModels=key;m.textContent="";
+    if(!models.length)m.append(new Option(s.scanning?"Looking for models…":"No model",""));
+    for(const x of models){const o=new Option(x.label+(x.size?"  "+(x.size/1e9).toFixed(1)+" GB":""),x.id);o.title=x.id.replace(/^\w+:/,"");m.append(o)}
+    m.value=s.model;if(P?.model!=s.model||settings.model!=s.model){settings.model=s.model;loadParams()}
+    if(!cur&&!busy)empty()}
+  const st=$("state");st.classList.toggle("bad",s.state=="error"&&!!s.model);
+  st.textContent=!s.model?(s.scanning?"":"Open your .gguf file to start"):s.state=="loading"||s.state=="error"?s.message:s.state=="ready"?"Ready":"";
+  st.classList.toggle("busy",s.state=="loading");
+  setTimeout(status,s.scanning||s.state=="loading"?800:4000)}
+async function choose(b){try{await api("POST","/api/model",b);lastModels=""}catch(e){lastModels="";note(e.message)}}
+$("model").onchange=e=>{const v=e.target.value;e.target.blur();if(v)choose({id:v})};
+async function pick(){$("pick").disabled=true;try{const r=await get("POST","/api/pick");if(r.path)await choose({path:r.path})}catch(e){note(e.message)}$("pick").disabled=!!busy}
+$("pick").onclick=pick;
+
+let used=0,limit=0;
+const kfmt=n=>n<1000?String(n):(n/1024>=10||n%1024==0?Math.round(n/1024):(n/1024).toFixed(1))+"k";
+function meter(){$("ctx").hidden=!limit;const p=limit?Math.min(100,used/limit*100):0;
+  $("ctxt").textContent="Context "+kfmt(used)+" / "+kfmt(limit)+" ("+(used&&p<1?"<1":Math.round(p))+" %)";$("ctxb").style.width=p+"%";$("ctx").classList.toggle("full",p>=75)}
+async function loadParams(){
+  if(!settings.model){P=null;limit=0;meter();return}
+  try{P=await get("GET","/api/params")}catch{P=null;return}
+  limit=P.params.context??P.auto[settings.think].context;meter()}
+
+let P=null,draft={};
+const texts=["systemPrompt","think","ollamaUrl"],checks=["web","openBrowser"],STEPS=[4096,8192,16384,32768,65536,131072,262144],LONG=[256,512,1024,2048,4096,8192,16384,0];
+const gb=n=>(n/2**30).toFixed(1)+" GB";
+const autoOf=k=>k=="maxTokens"?0:k=="gpuLayers"?P.info.layers+1:P.auto[$("s-think").value][k];
+function ctxSteps(){const m=P.info.maxContext||262144,l=STEPS.filter(x=>x<=m);if(m<262144&&!l.includes(m)&&m>4096)l.push(m);return l.length?l:[m]}
+const SL=[
+ {k:"context",t:"Context length",h:"How much of the chat and web pages the model can remember.",list:ctxSteps,f:kfmt,ticks:1},
+ {k:"gpuLayers",t:"Layers on the graphics card",h:"More layers on the card means faster answers. 0 uses only the processor.",min:0,max:()=>P.info.layers+1,step:1,f:v=>v>P.info.layers?"All":String(v),af:"As many as fit",on:()=>P.info.layers>0&&P.hardware.gpu},
+ {k:"temperature",t:"Temperature",h:"Low is precise, high is creative.",min:0,max:()=>2,step:.05,f:v=>v.toFixed(2)},
+ {k:"topP",t:"Top P",min:0,max:()=>1,step:.01,f:v=>v.toFixed(2)},
+ {k:"topK",t:"Top K",min:0,max:()=>100,step:1,f:v=>v?String(v):"Off"},
+ {k:"repeatPenalty",t:"Repeat penalty",min:.8,max:()=>2,step:.01,f:v=>v.toFixed(2)},
+ {k:"presencePenalty",t:"Presence penalty",h:"Higher repeats itself less.",min:-2,max:()=>2,step:.1,f:v=>v.toFixed(1)},
+ {k:"maxTokens",t:"Longest answer",list:()=>LONG,f:v=>v?kfmt(v)+" tokens":"No limit"}];
+function memory(v){const i=P.info,h=P.hardware;if(!i.bytesPerToken||!i.size)return["",0];
+  const need=i.size+v*i.bytesPerToken+2**30,t="Needs about "+gb(need)+" of memory.";
+  if(h.gpuFree>=2*2**30)return need>h.gpuFree?[t+" The graphics card had "+gb(h.gpuFree)+" free, so part runs on the processor and is slower.",1]:[t+" Fits on the graphics card ("+gb(h.gpuFree)+" free).",0];
+  return need>h.ram*.8?[t+" This computer has "+gb(h.ram)+", so it may not load.",1]:[t,0]}
+function sliders(tried){
+  const box=$("sliders"),ok=P&&P.model==settings.model;box.textContent="";$("mset").hidden=!settings.model;$("sreset").hidden=!ok;
+  if(!ok){$("minfo").textContent=tried===true?"The values of this model could not be read. Close Settings and open it again.":"Reading the model and checking the graphics card…";return}
+  const m=models.find(x=>x.id==P.model);
+  $("minfo").textContent=(m?m.label+". ":"")+"Automatic values come from the model and from the memory of this computer."+(P.hardware.gpu?" Graphics card: "+P.hardware.gpu+".":" No usable graphics card was found, so the model runs on the processor.");
+  for(const d of SL){if(d.on&&!d.on())continue;
+    const e=el("div","sl"),t=el("div","t"),l=el("label","",d.t),o=el("output"),a=el("button","auto","Auto"),i=el("input"),n=el("small","",d.h||"");
+    i.type="range";i.id="p-"+d.k;l.htmlFor=i.id;a.type="button";
+    const list=d.list&&d.list();
+    i.min=list?0:d.min;i.max=list?list.length-1:d.max();i.step=list?1:d.step;
+    const show=()=>{const own=draft[d.k]!=null,v=own?draft[d.k]:autoOf(d.k);
+      if(list){let x=list.indexOf(v);if(x<0)x=list.reduce((b,c,j)=>Math.abs(c-v)<Math.abs(list[b]-v)?j:b,0);i.value=x}else i.value=v;
+      const s=!own&&d.af?d.af:d.f(v);o.textContent=s;i.setAttribute("aria-valuetext",s);
+      a.textContent=own?"Set to auto":"Auto";a.classList.toggle("on",!own);a.disabled=!own;a.style.opacity=1;
+      if(d.k=="context"){const[x,w]=memory(v);n.textContent=d.h+" "+x;n.classList.toggle("warn",!!w)}};
+    i.oninput=()=>{draft[d.k]=list?list[+i.value]:+i.value;if(d.k=="maxTokens"&&!draft[d.k])draft[d.k]=null;show()};
+    a.onclick=()=>{draft[d.k]=null;show()};
+    t.append(l,o,a);e.append(t,i);
+    if(d.ticks){const k=el("div","ticks");list.forEach((v,j)=>{const x=el("span","",kfmt(v));x.style.left=(list.length>1?j/(list.length-1)*100:0)+"%";k.append(x)});e.append(k)}
+    if(n.textContent)e.append(n);show();box.append(e)}}
+$("openset").onclick=async()=>{for(const k of texts)$("s-"+k).value=settings[k];for(const k of checks)$("s-"+k).checked=settings[k];$("serr").textContent="";
+  const ready=()=>P&&P.model==settings.model;
+  draft=ready()?{...P.params}:{};sliders();$("set").showModal();
+  if(!ready()&&settings.model){const id=settings.model;await loadParams();if($("set").open&&settings.model==id){draft=ready()?{...P.params}:{};sliders(true)}}};
+$("s-think").onchange=()=>sliders();
+$("sreset").onclick=()=>{draft={};sliders()};
+$("scancel").onclick=()=>$("set").close();
+$("sf").onsubmit=async e=>{e.preventDefault();const s={...settings};
+  for(const k of texts)s[k]=$("s-"+k).value;for(const k of checks)s[k]=$("s-"+k).checked;
+  try{if(P&&P.model==settings.model)await api("PUT","/api/params",{model:P.model,params:draft});settings=await get("PUT","/api/settings",s);$("set").close();draw();loadParams()}catch(x){$("serr").textContent=x.message}};
+$("web").onclick=async()=>{try{settings=await get("PUT","/api/settings",{...settings,web:!settings.web});draw()}catch(e){note(e.message)}};
+
+(async function alive(){try{const r=await api("GET","/api/alive"),d=r.body.getReader();while(!(await d.read()).done);}catch{}setTimeout(alive,1000)})();
+(async()=>{settings=await get("GET","/api/settings");draw();await loadChats();status();$("input").focus()})();
+</script>
+</body>
+</html>
