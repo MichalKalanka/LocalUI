@@ -8,7 +8,7 @@
 
 Chat s lokálnym modelom, ktorý vie hľadať na internete a pracovať s tvojimi súbormi.
 
-[![Stiahnuť pre Windows](https://img.shields.io/badge/Stiahnu%C5%A5-OwnUI.exe-1f6f54?style=for-the-badge)](https://github.com/MichalKalanka/LocalUI/releases/latest/download/OwnUI.exe)
+[![Stiahnuť pre Windows](https://img.shields.io/badge/Stiahnu%C5%A5-OwnUI.exe-1f6f54?style=for-the-badge)](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe)
 
 64-bitový Windows 10 alebo 11 · asi 25 MB
 
@@ -27,7 +27,7 @@ Chat s lokálnym modelom, ktorý vie hľadať na internete a pracovať s tvojimi
 
 ## Ako začať
 
-1. Stiahni [OwnUI.exe](https://github.com/MichalKalanka/LocalUI/releases/latest/download/OwnUI.exe).
+1. Stiahni [OwnUI.exe](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe).
 2. Stiahni si model vo formáte `.gguf`, napríklad z [Hugging Face](https://huggingface.co/models?library=gguf). Program žiadny model neobsahuje.
 3. Spusti `OwnUI.exe`. Model v bežných priečinkoch nájde sám, inak ho vyber cez **Open .gguf…**
 
