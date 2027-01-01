@@ -67,9 +67,9 @@ func TestFileWork(t *testing.T) {
 		return r, u
 	}
 	f := filepath.Join(ws.Folder, "src", "a.txt")
-	_, made := must("write_file", obj{"path": ws.Folder + "/src/a.txt", "content": "one\r\ntwo\r\nčau\r\n"})
+	_, made := must("write_file", obj{"path": ws.Folder + "/src/a.txt", "content": "one\r\ntwo\r\ncafé\r\n"})
 	_, changed := must("edit_file", obj{"path": "src/a.txt", "old_text": "one\ntwo", "new_text": "1\n2"})
-	if b, _ := os.ReadFile(f); string(b) != "1\r\n2\r\nčau\r\n" {
+	if b, _ := os.ReadFile(f); string(b) != "1\r\n2\r\ncafé\r\n" {
 		t.Fatalf("%q", b)
 	}
 	if undoWrite(data, made) == nil {
@@ -84,7 +84,7 @@ func TestFileWork(t *testing.T) {
 	if r, _ := must("read_file", obj{"path": "src/a.txt", "from_line": "2"}); !strings.HasPrefix(r, "two") {
 		t.Error(r)
 	}
-	if r, _ := must("search_files", obj{"text": "ČAU"}); !strings.Contains(r, "src/a.txt:3") {
+	if r, _ := must("search_files", obj{"text": "CAFÉ"}); !strings.Contains(r, "src/a.txt:3") {
 		t.Error(r)
 	}
 	if err := undoWrite(data, made); err != nil {

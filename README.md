@@ -4,71 +4,71 @@
 
 # LocalUI
 
-**Vlastná AI priamo v počítači. Jeden súbor, žiadna inštalácia.**
+**Your own AI, right on your computer. One file, no installation.**
 
-Chat s lokálnym modelom, ktorý vie hľadať na internete a pracovať s tvojimi súbormi.
+Chat with a local model that can search the web and work with your files.
 
-[![Stiahnuť pre Windows](https://img.shields.io/badge/Stiahnu%C5%A5-OwnUI.exe-1f6f54?style=for-the-badge)](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe)
+[![Download for Windows](https://img.shields.io/badge/Download-OwnUI.exe-1f6f54?style=for-the-badge)](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe)
 
-64-bitový Windows 10 alebo 11 · asi 25 MB
+64-bit Windows 10 or 11 · about 25 MB
 
-<img src="docs/chat.png" width="820" alt="Rozhovor, v ktorom si model overil odpoveď na internete">
+<img src="docs/chat.png" width="820" alt="A chat where the model checked its answer on the web">
 
 </div>
 
-## Čo vie
+## What it does
 
-- **Beží u teba.** Model aj rozhovory zostávajú v počítači. Netreba účet ani kľúč.
-- **Hľadá na internete.** Keď treba, model sám vyhľadá informácie, prečíta stránky a uvedie odkazy. Zadarmo a dá sa to vypnúť.
-- **Pracuje v priečinku.** Vyberieš priečinok a model v ňom číta, vytvára a upravuje súbory.
-- **Nastaví sa sám.** Hodnoty zvolí podľa modelu a pamäte počítača. Zmeniť ich môžeš posuvníkmi.
-- **Využije grafickú kartu.** Cez Vulkan. Ak to nejde, počíta procesor.
-- **Rozumie si s Ollamou.** Ak ju máš, ponúkne aj jej modely. Nie je však potrebná.
+- **Runs on your computer.** The model and your chats stay on your PC. No account or key needed.
+- **Searches the web.** When needed, the model looks things up, reads pages and gives you the links. It is free, and you can turn it off.
+- **Works in a folder.** Pick a folder, and the model can read, create and edit files in it.
+- **Sets itself up.** It picks settings that suit the model and your computer's memory. You can change them with sliders.
+- **Uses your graphics card.** Through Vulkan. If that does not work, it runs on the processor.
+- **Works with Ollama.** If you have it, its models show up too. It is not required.
 
-## Ako začať
+## Getting started
 
-1. Stiahni [OwnUI.exe](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe).
-2. Stiahni si model vo formáte `.gguf`, napríklad z [Hugging Face](https://huggingface.co/models?library=gguf). Program žiadny model neobsahuje.
-3. Spusti `OwnUI.exe`. Model v bežných priečinkoch nájde sám, inak ho vyber cez **Open .gguf…**
+1. Download [OwnUI.exe](https://github.com/MichalKalanka/LocalUI/raw/main/OwnUI.exe).
+2. Download a model in the `.gguf` format, for example from [Hugging Face](https://huggingface.co/models?library=gguf). The app does not include a model.
+3. Run `OwnUI.exe`. It finds models in the usual folders by itself. If yours is somewhere else, choose it with **Open .gguf…**
 
 > [!NOTE]
-> Program nie je digitálne podpísaný, preto môže Windows pri prvom spustení zobraziť varovanie. Pokračuj cez **Ďalšie informácie** a **Spustiť aj tak**.
+> The app is not digitally signed, so Windows may show a warning the first time you run it. Choose **More info**, then **Run anyway**.
 
 > [!TIP]
-> Model sa musí zmestiť do pamäte. Na začiatok skús menší, so súborom do 5 GB. Bez grafickej karty budú odpovede pomalšie.
+> The model has to fit in your computer's memory. Start with a smaller one, with a file under 5 GB. Without a graphics card, answers will be slower.
 
-## Práca v priečinku
+## Working in a folder
 
 <div align="center">
-<img src="docs/agent.png" width="820" alt="Model upravil súbor a ukázal, čo zmenil">
+<img src="docs/agent.png" width="820" alt="The model edited a file and shows what it changed">
 </div>
 
-Pri každom priečinku si vyberieš, čo smie model robiť bez opýtania:
+For each folder, you choose what the model may do without asking:
 
-| Režim | Správanie |
+| Mode | What happens |
 |---|---|
-| **Ask every time** | Každý krok schvaľuješ, aj čítanie súboru. |
-| **Auto** | Súbory číta a upravuje sám. Pred mazaním, príkazmi a nezvyčajnými krokmi sa opýta. |
-| **Allow everything** | Nepýta sa na nič. Príkazy môžu meniť aj veci mimo priečinka. |
+| **Ask every time** | You approve every step, even reading a file. |
+| **Auto** | It reads and edits files by itself. It asks before deleting, running commands or doing anything unusual. |
+| **Allow everything** | It never asks. Commands can also change things outside the folder. |
 
-Úpravy súborov sa dajú vrátiť tlačidlom **Undo this change** a zmazané súbory idú do koša.
+You can revert file edits with **Undo this change**, and deleted files go to the recycle bin.
 
-## Súkromie
+## Privacy
 
-Rozhovory a nastavenia sú uložené v `%APPDATA%\OwnUI`. Na internet ide len to, čo model hľadá alebo otvára: hľadaný text dostane DuckDuckGo, prípadne Bing alebo Mojeek. Tlačidlom **Internet on** to vypneš.
+Chats and settings are stored in `%APPDATA%\OwnUI`. Only what the model searches for or opens goes to the internet: search text is sent to DuckDuckGo, or to Bing or Mojeek if that fails. Click **Internet on** to turn this off.
 
-## Zostavenie zo zdrojového kódu
+## Building from source
 
-Potrebuješ [Go](https://go.dev/dl/) 1.27.5 alebo novšie. Vo Windowse:
+You need [Go](https://go.dev/dl/) 1.27.5 or newer. On Windows:
 
 ```powershell
 go build -trimpath -ldflags "-H windowsgui -s -w" -o OwnUI.exe .
 ```
 
-Testy spustíš cez `go test .`
+Run the tests with `go test .`
 
-## Licencie
+## Licenses
 
-Modely poháňa [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT). Licencie použitých knižníc sú v súbore [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+Models run on [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT). The licenses of the bundled libraries are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
-<sub>Obrázky ukazujú rozhranie s ukážkovými rozhovormi.</sub>
+<sub>The pictures show the app with example chats.</sub>

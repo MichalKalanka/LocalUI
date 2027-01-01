@@ -228,7 +228,7 @@ func TestScan(t *testing.T) {
 }
 
 func TestRelevant(t *testing.T) {
-	if relevant("počasie Bratislava zajtra", []hit{{title: "Pork recipes"}}) || !relevant("počasie Bratislava", []hit{{title: "Počasie SME"}}) {
+	if relevant("café London tomorrow", []hit{{title: "Pork recipes"}}) || !relevant("café London", []hit{{title: "Café guide"}}) {
 		t.Error("relevance")
 	}
 }
